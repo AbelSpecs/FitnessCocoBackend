@@ -191,6 +191,10 @@ namespace InsightCore.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<string>("NameEn")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
                     b.Property<string>("PhoneCode")
                         .IsRequired()
                         .HasMaxLength(5)
@@ -295,6 +299,14 @@ namespace InsightCore.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("StudentNotes");
 
+                    b.Property<int?>("SuperSetOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("SuperSetOrder");
+
+                    b.Property<string>("SuperSetTag")
+                        .HasColumnType("text")
+                        .HasColumnName("SuperSetTag");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ExerciseId");
@@ -394,6 +406,10 @@ namespace InsightCore.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("Description");
 
+                    b.Property<string>("DescriptionEn")
+                        .HasColumnType("text")
+                        .HasColumnName("DescriptionEn");
+
                     b.Property<string>("ImageUrl")
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)")
@@ -405,9 +421,91 @@ namespace InsightCore.Persistence.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("Name");
 
+                    b.Property<string>("NameEn")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("NameEn");
+
                     b.HasKey("Id");
 
                     b.ToTable("MuscleGroups");
+                });
+
+            modelBuilder.Entity("InsightCore.Domain.Entities.Payment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("Amount");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("CreatedAt");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("Currency");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text")
+                        .HasColumnName("Notes");
+
+                    b.Property<DateTime?>("PaymentDate")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("PaymentDate");
+
+                    b.Property<string>("PaymentMethod")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("PaymentMethod");
+
+                    b.Property<string>("ReceiptKey")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("ReceiptKey");
+
+                    b.Property<string>("Reference")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("Reference");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("Pendiente")
+                        .HasColumnName("Status");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("UpdatedAt");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("UserId");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Status")
+                        .HasDatabaseName("IX_Payments_Status");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("IX_Payments_UserId");
+
+                    b.HasIndex("UserId", "Status", "CreatedAt")
+                        .HasDatabaseName("IX_Payments_UserId_Status_CreatedAt");
+
+                    b.ToTable("Payments", (string)null);
                 });
 
             modelBuilder.Entity("InsightCore.Domain.Entities.Student", b =>
@@ -513,6 +611,76 @@ namespace InsightCore.Persistence.Migrations
                     b.ToTable("SystemJobLogs", (string)null);
                 });
 
+            modelBuilder.Entity("InsightCore.Domain.Entities.Ticket", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("Id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime?>("AddressedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("AddressedAt");
+
+                    b.Property<string>("AppVersion")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("VersionApp");
+
+                    b.Property<string>("BugName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("BugName");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("CreatedAt")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("Description");
+
+                    b.Property<string>("DeviceModel")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("DeviceModel");
+
+                    b.Property<bool>("IsAddressed")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("IsAddressed");
+
+                    b.Property<string>("Platform")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("Platform");
+
+                    b.Property<string>("ResolutionNotes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("ResolutionNotes");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("UserId");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsAddressed");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Tickets", (string)null);
+                });
+
             modelBuilder.Entity("InsightCore.Domain.Entities.Transaction", b =>
                 {
                     b.Property<int>("id")
@@ -609,6 +777,10 @@ namespace InsightCore.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<bool>("IsAdmin")
+                        .HasColumnType("boolean")
+                        .HasColumnName("IsAdmin");
+
                     b.Property<DateTime?>("LastModified")
                         .HasColumnType("timestamp without time zone");
 
@@ -631,6 +803,11 @@ namespace InsightCore.Persistence.Migrations
 
                     b.Property<string>("PhoneNumber")
                         .HasColumnType("text");
+
+                    b.Property<string>("PreferredLanguage")
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("PreferredLanguage");
 
                     b.Property<string>("ProfilePictureKey")
                         .HasMaxLength(255)
@@ -657,6 +834,55 @@ namespace InsightCore.Persistence.Migrations
                     b.HasIndex("CountryId");
 
                     b.ToTable("Users", (string)null);
+                });
+
+            modelBuilder.Entity("InsightCore.Domain.Entities.UserDeviceToken", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("DeviceModel")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("FcmToken")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Language")
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)");
+
+                    b.Property<string>("Platform")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .HasFilter("[IsActive] = 1");
+
+                    b.HasIndex("UserId", "FcmToken")
+                        .IsUnique();
+
+                    b.ToTable("UserDeviceTokens", (string)null);
                 });
 
             modelBuilder.Entity("PyrosFit.Domain.Entities.StreakActivityTypeEntity", b =>
@@ -872,6 +1098,17 @@ namespace InsightCore.Persistence.Migrations
                     b.Navigation("MuscleGroup");
                 });
 
+            modelBuilder.Entity("InsightCore.Domain.Entities.Payment", b =>
+                {
+                    b.HasOne("InsightCore.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("InsightCore.Domain.Entities.Student", b =>
                 {
                     b.HasOne("InsightCore.Domain.Entities.User", null)
@@ -879,6 +1116,17 @@ namespace InsightCore.Persistence.Migrations
                         .HasForeignKey("InsightCore.Domain.Entities.Student", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("InsightCore.Domain.Entities.Ticket", b =>
+                {
+                    b.HasOne("InsightCore.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("InsightCore.Domain.Entities.User", b =>
@@ -896,6 +1144,17 @@ namespace InsightCore.Persistence.Migrations
                     b.Navigation("City");
 
                     b.Navigation("Country");
+                });
+
+            modelBuilder.Entity("InsightCore.Domain.Entities.UserDeviceToken", b =>
+                {
+                    b.HasOne("InsightCore.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("InsightCore.Domain.Entities.Coach", b =>

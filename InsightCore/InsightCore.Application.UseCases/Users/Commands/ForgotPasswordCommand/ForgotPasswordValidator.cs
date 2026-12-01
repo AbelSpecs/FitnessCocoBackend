@@ -1,4 +1,5 @@
 using FluentValidation;
+using InsightCore.Transversal.Common.Localization;
 
 namespace InsightCore.Application.UseCases.Users.Commands.ForgotPasswordCommand
 {
@@ -7,8 +8,12 @@ namespace InsightCore.Application.UseCases.Users.Commands.ForgotPasswordCommand
         public ForgotPasswordValidator()
         {
             RuleFor(x => x.Email)
-                .NotEmpty().WithMessage("El correo electrónico es requerido.")
-                .EmailAddress().WithMessage("El formato del correo electrónico no es válido.");
+                .NotEmpty().WithMessage(_ => LanguageHelper.Pick(
+                    "El correo electrónico es requerido.",
+                    "Email address is required."))
+                .EmailAddress().WithMessage(_ => LanguageHelper.Pick(
+                    "El formato del correo electrónico no es válido.",
+                    "Invalid email address format."));
         }
     }
 }

@@ -1,6 +1,7 @@
 using InsightCore.Application.Interface.Persistence;
 using InsightCore.Application.Interface.Presentation;
 using InsightCore.Transversal.Common;
+using InsightCore.Transversal.Common.Localization;
 using MediatR;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -33,7 +34,9 @@ namespace InsightCore.Application.UseCases.Users.Commands.ForgotPasswordCommand
 
         public async Task<Response<string>> Handle(ForgotPasswordCommand request, CancellationToken cancellationToken)
         {
-            const string genericSuccessMessage = "Si el correo electrónico se encuentra registrado, recibirás un enlace para restablecer tu contraseña.";
+            var genericSuccessMessage = LanguageHelper.Pick(
+                "Si el correo electrónico se encuentra registrado, recibirás un enlace para restablecer tu contraseña.",
+                "If the email address is registered, you will receive a link to reset your password.");
 
             try
             {
@@ -64,7 +67,9 @@ namespace InsightCore.Application.UseCases.Users.Commands.ForgotPasswordCommand
                     return new Response<string>
                     {
                         IsSuccess = false,
-                        Message = "No fue posible procesar la solicitud de recuperación en este momento."
+                        Message = LanguageHelper.Pick(
+                            "No fue posible procesar la solicitud de recuperación en este momento.",
+                            "Could not process the password recovery request at this time.")
                     };
                 }
 
@@ -75,10 +80,11 @@ namespace InsightCore.Application.UseCases.Users.Commands.ForgotPasswordCommand
                     .Replace("+", "-").Replace("/", "_").TrimEnd('=');
 
                 var resetLink = $"{frontendUrl}/reset-password?code={opaqueCode}";
+                var emailLang = LanguageHelper.ResolveForSelfAction(user.PreferredLanguage);
 
                 try
                 {
-                    await _emailService.SendPasswordResetEmailAsync(user.Email, resetLink, user.FirstName);
+                    await _emailService.SendPasswordResetEmailAsync(user.Email, resetLink, user.FirstName, emailLang);
                 }
                 catch (Exception ex)
                 {

@@ -4,6 +4,7 @@ using InsightCore.Application.Interface.Persistence;
 using InsightCore.Application.Interface.Presentation;
 using InsightCore.Domain.Entities;
 using InsightCore.Transversal.Common;
+using InsightCore.Transversal.Common.Localization;
 using MediatR;
 using Microsoft.Extensions.Configuration;
 
@@ -36,7 +37,9 @@ namespace InsightCore.Application.UseCases.Users.Commands.RegisterUserCommand
                 if (existingUser is not null)
                 {
                     response.IsSuccess = true;
-                    response.Message = "El usuario ya existe.";
+                    response.Message = LanguageHelper.Pick(
+                        "El usuario ya existe.",
+                        "User already exists.");
                     return response;
                 }
 
@@ -47,6 +50,7 @@ namespace InsightCore.Application.UseCases.Users.Commands.RegisterUserCommand
                 userEntity.CreatedBy = "System";
                 userEntity.EmailConfirmed = false;
                 userEntity.Status = true;
+                userEntity.PreferredLanguage = LanguageHelper.ResolveForSelfAction(null, request.PreferredLanguage);
 
                 // 3. Generar Token EXCLUSIVO para la activación por email
                 string emailToken = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32))
@@ -75,7 +79,7 @@ namespace InsightCore.Application.UseCases.Users.Commands.RegisterUserCommand
 
                     var confirmationLink = $"{frontend}/confirm-email?code={opaqueCode}";
 
-                    await _emailService.SendConfirmationEmailAsync(userEntity.Email, confirmationLink);
+                    await _emailService.SendConfirmationEmailAsync(userEntity.Email, confirmationLink, userEntity.PreferredLanguage);
                 }
                 catch (Exception ex)
                 {
@@ -91,7 +95,10 @@ namespace InsightCore.Application.UseCases.Users.Commands.RegisterUserCommand
                 {
                     Data = userDto,
                     IsSuccess = true,
-                    Message = "Usuario registrado. Por favor, revisa tu correo."
+                    Message = LanguageHelper.Pick(
+                        "Usuario registrado. Por favor, revisa tu correo.",
+                        "User registered. Please check your email.",
+                        userEntity.PreferredLanguage)
                 };
             }
             catch (Exception ex)

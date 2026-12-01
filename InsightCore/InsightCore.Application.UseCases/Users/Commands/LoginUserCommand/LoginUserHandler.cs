@@ -1,8 +1,9 @@
-﻿using AutoMapper;
+using AutoMapper;
 using InsightCore.Application.DTO;
 using InsightCore.Application.Interface.Persistence;
 using InsightCore.Application.Interface.UseCases;
 using InsightCore.Transversal.Common;
+using InsightCore.Transversal.Common.Localization;
 using MediatR;
 using System;
 using System.Collections.Generic;
@@ -34,21 +35,35 @@ namespace InsightCore.Application.UseCases.Users.Commands.LoginUserCommand
                 // Usamos el mismo mensaje para ambos casos.
                 if (user == null || (user.Status == false && user.DeletedDate != null))
                 {
-                    return new Response<LoginDto> { IsSuccess = false, Message = $"Error: Credenciales incorrectas." };
+                    return new Response<LoginDto>
+                    {
+                        IsSuccess = false,
+                        Message = LanguageHelper.Pick("Error: Credenciales incorrectas.", "Error: Invalid credentials.")
+                    };
                 }
                 
                 // 2. Verificar si la cuenta está bloqueada actualmente
                 if (user.AccessFailedCount == 3)
                 {
                     //var remainingTime = user.LockoutEnd!.Value - DateTime.UtcNow;
-                    return new Response<LoginDto> { IsSuccess = false, Message = $"Cuenta bloqueada!" };
+                    return new Response<LoginDto>
+                    {
+                        IsSuccess = false,
+                        Message = LanguageHelper.Pick("Cuenta bloqueada!", "Account locked!")
+                    };
                 }
 
                 // 3. Verificar si el correo ya fue confirmado
                 // Esto bloquea el acceso hasta que el usuario complete el registro.
                 if (!user.EmailConfirmed)
                 {
-                    return new Response<LoginDto> { IsSuccess = false, Message = $"Debes confirmar tu correo electrónico para iniciar sesión." };
+                    return new Response<LoginDto>
+                    {
+                        IsSuccess = false,
+                        Message = LanguageHelper.Pick(
+                            "Debes confirmar tu correo electrónico para iniciar sesión.",
+                            "You must confirm your email address to sign in.")
+                    };
                 }                
 
                 // 4. Validar la contraseña (Inyectar servicio de hashing en el constructor
@@ -56,7 +71,11 @@ namespace InsightCore.Application.UseCases.Users.Commands.LoginUserCommand
                 {
                     user.RegisterFailedLogin();
                     await _unitOfWork.Users.UpdateAsync(user);
-                    return new Response<LoginDto> { IsSuccess = false, Message = $"Error: Credenciales incorrectas." };
+                    return new Response<LoginDto>
+                    {
+                        IsSuccess = false,
+                        Message = LanguageHelper.Pick("Error: Credenciales incorrectas.", "Error: Invalid credentials.")
+                    };
                 }
 
                 // 5. GENERAR EL TOKEN
@@ -65,6 +84,13 @@ namespace InsightCore.Application.UseCases.Users.Commands.LoginUserCommand
 
                 user.Token = token;
                 user.TokenExpiry  = DateTime.UtcNow.AddHours(8); // Mismo tiempo de expiración que el token
+
+                // Si el usuario aún no tiene idioma preferido y el cliente envía Accept-Language, lo guardamos automáticamente
+                var explicitRequestLang = LanguageHelper.GetExplicitRequestLanguage();
+                if (string.IsNullOrWhiteSpace(user.PreferredLanguage) && !string.IsNullOrWhiteSpace(explicitRequestLang))
+                {
+                    user.PreferredLanguage = explicitRequestLang;
+                }
 
                 // 6. Si llega aquí, todo está OK. Reseteamos intentos.
                 user.ResetAccessFailedCount();
@@ -83,7 +109,7 @@ namespace InsightCore.Application.UseCases.Users.Commands.LoginUserCommand
                 {
                     Data = loginDto,
                     IsSuccess = true,
-                    Message = "Bienvenido"
+                    Message = LanguageHelper.Pick("Bienvenido", "Welcome")
                 };
             }
             catch (Exception ex)

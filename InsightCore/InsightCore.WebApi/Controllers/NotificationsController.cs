@@ -2,6 +2,7 @@ using System.Security.Claims;
 using InsightCore.Application.Interface.Presentation;
 using InsightCore.Domain.Entities;
 using InsightCore.Persistence.Contexts;
+using InsightCore.Transversal.Common.Localization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -31,6 +32,7 @@ namespace InsightCore.WebApi.Controllers
             public string FcmToken { get; set; } = string.Empty;
             public string Platform { get; set; } = "android";
             public string? DeviceModel { get; set; }
+            public string? Language { get; set; }
         }
 
         public class RemoveTokenDto
@@ -41,15 +43,15 @@ namespace InsightCore.WebApi.Controllers
         public class TestPushDto
         {
             public int UserId { get; set; }
-            public string Title { get; set; } = "Notificación de prueba 🔔";
-            public string Body { get; set; } = "Esta es una prueba del sistema de notificaciones de PyrosFit";
+            public string? Title { get; set; }
+            public string? Body { get; set; }
         }
 
         [HttpPost("register-token")]
         public async Task<IActionResult> RegisterToken([FromBody] RegisterTokenDto dto, CancellationToken ct)
         {
             if (string.IsNullOrWhiteSpace(dto.FcmToken))
-                return BadRequest("El token FCM es obligatorio.");
+                return BadRequest(LanguageHelper.Pick("El token FCM es obligatorio.", "FCM token is required."));
 
             int userId = dto.UserId ?? 0;
             if (userId == 0)
@@ -59,7 +61,12 @@ namespace InsightCore.WebApi.Controllers
             }
 
             if (userId == 0)
-                return BadRequest("El UserId es obligatorio para vincular el token del dispositivo.");
+                return BadRequest(LanguageHelper.Pick(
+                    "El UserId es obligatorio para vincular el token del dispositivo.",
+                    "UserId is required to link the device token."));
+
+            var normalizedLanguage = LanguageHelper.NormalizeOrNull(dto.Language)
+                ?? LanguageHelper.GetExplicitRequestLanguage();
 
             var existingToken = await _context.UserDeviceTokens
                 .FirstOrDefaultAsync(t => t.FcmToken == dto.FcmToken, ct);
@@ -69,6 +76,8 @@ namespace InsightCore.WebApi.Controllers
                 existingToken.UserId = userId;
                 existingToken.Platform = dto.Platform;
                 existingToken.DeviceModel = dto.DeviceModel;
+                if (!string.IsNullOrWhiteSpace(normalizedLanguage))
+                    existingToken.Language = normalizedLanguage;
                 existingToken.IsActive = true;
                 existingToken.UpdatedAt = DateTime.UtcNow;
             }
@@ -80,21 +89,38 @@ namespace InsightCore.WebApi.Controllers
                     FcmToken = dto.FcmToken,
                     Platform = dto.Platform,
                     DeviceModel = dto.DeviceModel,
+                    Language = normalizedLanguage,
                     IsActive = true,
                     CreatedAt = DateTime.UtcNow,
                     UpdatedAt = DateTime.UtcNow
                 });
             }
 
+            // Sincronizar también el idioma preferido en la entidad Users cuando el dispositivo informa su idioma
+            if (!string.IsNullOrWhiteSpace(normalizedLanguage))
+            {
+                var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId, ct);
+                if (user != null && user.PreferredLanguage != normalizedLanguage)
+                {
+                    user.PreferredLanguage = normalizedLanguage;
+                }
+            }
+
             await _context.SaveChangesAsync(ct);
-            return Ok(new { success = true, message = $"Token registrado exitosamente para el usuario {userId}" });
+            return Ok(new
+            {
+                success = true,
+                message = LanguageHelper.Pick(
+                    $"Token registrado exitosamente para el usuario {userId}",
+                    $"Token registered successfully for user {userId}")
+            });
         }
 
         [HttpDelete("remove-token")]
         public async Task<IActionResult> RemoveToken([FromBody] RemoveTokenDto dto, CancellationToken ct)
         {
             if (string.IsNullOrWhiteSpace(dto.FcmToken))
-                return BadRequest("El token es obligatorio.");
+                return BadRequest(LanguageHelper.Pick("El token es obligatorio.", "Token is required."));
 
             var existingToken = await _context.UserDeviceTokens
                 .FirstOrDefaultAsync(t => t.FcmToken == dto.FcmToken, ct);
@@ -106,7 +132,11 @@ namespace InsightCore.WebApi.Controllers
                 await _context.SaveChangesAsync(ct);
             }
 
-            return Ok(new { success = true, message = "Token desactivado" });
+            return Ok(new
+            {
+                success = true,
+                message = LanguageHelper.Pick("Token desactivado", "Token deactivated")
+            });
         }
 
         /// <summary>
@@ -130,16 +160,40 @@ namespace InsightCore.WebApi.Controllers
         public async Task<IActionResult> TestPush([FromBody] TestPushDto dto, CancellationToken ct)
         {
             if (dto.UserId <= 0)
-                return BadRequest("Debe especificar un UserId válido.");
+                return BadRequest(LanguageHelper.Pick("Debe especificar un UserId válido.", "A valid UserId is required."));
+
+            var userLang = await _context.Users.AsNoTracking()
+                .Where(u => u.Id == dto.UserId)
+                .Select(u => u.PreferredLanguage)
+                .FirstOrDefaultAsync(ct);
+
+            var recipientLang = LanguageHelper.ResolveForRecipient(userLang);
+            var title = !string.IsNullOrWhiteSpace(dto.Title)
+                ? dto.Title
+                : LanguageHelper.Pick("Notificación de prueba 🔔", "Test notification 🔔", recipientLang);
+            var body = !string.IsNullOrWhiteSpace(dto.Body)
+                ? dto.Body
+                : LanguageHelper.Pick(
+                    "Esta es una prueba del sistema de notificaciones de PyrosFit",
+                    "This is a test of the PyrosFit notification system",
+                    recipientLang);
 
             var sent = await _notificationService.SendPushToUserAsync(
                 dto.UserId,
-                dto.Title,
-                dto.Body,
+                title,
+                body,
                 new Dictionary<string, string> { { "type", "test" } },
                 ct);
 
-            return Ok(new { success = sent, message = sent ? "Push enviado exitosamente al usuario" : "No se pudo enviar el push (verifique si el usuario tiene tokens activos)" });
+            return Ok(new
+            {
+                success = sent,
+                message = sent
+                    ? LanguageHelper.Pick("Push enviado exitosamente al usuario", "Push notification sent successfully")
+                    : LanguageHelper.Pick(
+                        "No se pudo enviar el push (verifique si el usuario tiene tokens activos)",
+                        "Could not send push notification (verify the user has active tokens)")
+            });
         }
 
         /// <summary>
@@ -150,6 +204,11 @@ namespace InsightCore.WebApi.Controllers
         {
             var tomorrow = DateTime.UtcNow.Date.AddDays(1);
             var coaches = await _context.Coaches.AsNoTracking().ToListAsync(ct);
+            var coachUserIds = coaches.Select(c => c.UserId).Distinct().ToList();
+            var userLanguages = await _context.Users.AsNoTracking()
+                .Where(u => coachUserIds.Contains(u.Id))
+                .ToDictionaryAsync(u => u.Id, u => u.PreferredLanguage, ct);
+
             var results = new List<object>();
 
             foreach (var coach in coaches)
@@ -171,10 +230,20 @@ namespace InsightCore.WebApi.Controllers
 
                 if (pendingCount > 0)
                 {
+                    userLanguages.TryGetValue(coach.UserId, out var coachPrefLang);
+                    var coachLang = LanguageHelper.ResolveForRecipient(coachPrefLang);
+                    var isEn = LanguageHelper.IsEnglish(coachLang);
+                    var pushTitle = isEn
+                        ? "Pending routines for tomorrow 📋"
+                        : "Rutinas pendientes para mañana 📋";
+                    var pushBody = isEn
+                        ? $"You have {pendingCount} student(s) without a routine for tomorrow. Plan them in time!"
+                        : $"Tienes {pendingCount} alumno(s) sin rutina para mañana. ¡Planifícalas a tiempo!";
+
                     var sent = await _notificationService.SendPushToUserAsync(
                         userId: coach.UserId,
-                        title: "Rutinas pendientes para mañana 📋",
-                        body: $"Tienes {pendingCount} alumno(s) sin rutina para mañana. ¡Planifícalas a tiempo!",
+                        title: pushTitle,
+                        body: pushBody,
                         data: new Dictionary<string, string>
                         {
                             { "type", "coach_pending_routines" }
@@ -187,6 +256,7 @@ namespace InsightCore.WebApi.Controllers
                         coachId = coach.Id,
                         userId = coach.UserId,
                         pendingStudents = pendingCount,
+                        language = coachLang,
                         notificationSent = sent
                     });
                 }

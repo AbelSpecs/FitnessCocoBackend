@@ -8,6 +8,7 @@ using InsightCore.Application.UseCases.Users.Commands.ConfirmEmailCommand;
 using InsightCore.Application.UseCases.Users.Commands.ForgotPasswordCommand;
 using InsightCore.Application.UseCases.Users.Commands.ResetPasswordCommand;
 using InsightCore.Application.UseCases.Users.Commands.DeactivateUserCommand;
+using InsightCore.Application.UseCases.Users.Commands.UpdatePreferredLanguageCommand;
 using InsightCore.Application.UseCases.Users.Queries.GetUserQuery;
 using InsightCore.Application.UseCases.Users.Queries.GetUserRolesDetailQuery;
 using InsightCore.Transversal.Common;
@@ -134,6 +135,17 @@ namespace InsightCore.WebApi.Controllers
             //    return Forbid();
             //}
 
+            command.UserId = userId;
+            var result = await _mediator.Send(command);
+            if (result.IsSuccess) return Ok(result);
+            return BadRequest(result);
+        }
+
+        [HttpPut("{userId}/language")]
+        [AllowAnonymous]
+        public async Task<IActionResult> UpdatePreferredLanguage(int userId, [FromBody] UpdatePreferredLanguageCommand command)
+        {
+            if (command == null) return BadRequest();
             command.UserId = userId;
             var result = await _mediator.Send(command);
             if (result.IsSuccess) return Ok(result);

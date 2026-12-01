@@ -1,5 +1,6 @@
 using InsightCore.Application.UseCases.Common.Exceptions;
 using InsightCore.Transversal.Common;
+using InsightCore.Transversal.Common.Localization;
 using System.Net;
 using System.Text.Json;
 
@@ -25,7 +26,11 @@ namespace InsightCore.WebApi.Modules.GlobalException
                 context.Response.ContentType = "application/json";
                 context.Response.StatusCode = (int)HttpStatusCode.BadRequest;
                 await JsonSerializer.SerializeAsync(context.Response.Body,
-                    new Response<Object> { Message = "Errores de Validación", Errors = ex.Errors },
+                    new Response<Object>
+                    {
+                        Message = LanguageHelper.Pick("Errores de Validación", "Validation Errors"),
+                        Errors = ex.Errors
+                    },
                     new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
             }
             catch (Exception ex)

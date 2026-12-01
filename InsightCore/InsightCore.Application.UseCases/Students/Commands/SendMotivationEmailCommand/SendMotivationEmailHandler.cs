@@ -2,6 +2,7 @@ using InsightCore.Application.Interface.Persistence;
 using InsightCore.Application.Interface.Presentation;
 using InsightCore.Domain.Entities;
 using InsightCore.Transversal.Common;
+using InsightCore.Transversal.Common.Localization;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using System;
@@ -31,7 +32,8 @@ namespace InsightCore.Application.UseCases.Students.Commands.SendMotivationEmail
             try
             {
                 string targetEmail = string.Empty;
-                string studentDisplayName = "Alumno";
+                string? studentLanguage = null;
+                string studentDisplayName = string.Empty;
 
                 // 1. Buscar alumno por StudentId
                 if (request.StudentId > 0)
@@ -43,6 +45,7 @@ namespace InsightCore.Application.UseCases.Students.Commands.SendMotivationEmail
                         if (user is not null)
                         {
                             targetEmail = user.Email;
+                            studentLanguage = user.PreferredLanguage;
                             studentDisplayName = $"{user.FirstName} {user.LastName}".Trim();
                         }
                     }
@@ -55,6 +58,7 @@ namespace InsightCore.Application.UseCases.Students.Commands.SendMotivationEmail
                     var user = await _unitOfWork.Users.GetByEmailAsync(targetEmail);
                     if (user is not null)
                     {
+                        studentLanguage = user.PreferredLanguage;
                         studentDisplayName = $"{user.FirstName} {user.LastName}".Trim();
                     }
                 }
@@ -65,22 +69,33 @@ namespace InsightCore.Application.UseCases.Students.Commands.SendMotivationEmail
                     {
                         IsSuccess = false,
                         Data = false,
-                        Message = "No se encontró la dirección de correo electrónico del alumno."
+                        Message = LanguageHelper.Pick(
+                            "No se encontró la dirección de correo electrónico del alumno.",
+                            "The student's email address was not found.")
                     };
                 }
 
-                // 3. Enviar correo usando el servicio integrado (Resend)
+                var recipientLanguage = LanguageHelper.ResolveForRecipient(studentLanguage);
+                if (string.IsNullOrWhiteSpace(studentDisplayName))
+                {
+                    studentDisplayName = LanguageHelper.Pick("Alumno", "Athlete", recipientLanguage);
+                }
+
+                // 3. Enviar correo usando el servicio integrado (Resend) en el idioma del alumno destinatario
                 await _emailService.SendMotivationEmailAsync(
                     targetEmail,
                     studentDisplayName,
                     request.Message,
-                    request.CoachName);
+                    request.CoachName,
+                    recipientLanguage);
 
                 return new Response<bool>
                 {
                     IsSuccess = true,
                     Data = true,
-                    Message = "Correo motivacional enviado exitosamente al alumno."
+                    Message = LanguageHelper.Pick(
+                        "Correo motivacional enviado exitosamente al alumno.",
+                        "Motivational email sent successfully to the student.")
                 };
             }
             catch (Exception ex)
@@ -90,7 +105,9 @@ namespace InsightCore.Application.UseCases.Students.Commands.SendMotivationEmail
                 {
                     IsSuccess = false,
                     Data = false,
-                    Message = $"Error al enviar el correo motivacional: {ex.Message}"
+                    Message = LanguageHelper.Pick(
+                        $"Error al enviar el correo motivacional: {ex.Message}",
+                        $"Error sending motivational email: {ex.Message}")
                 };
             }
         }

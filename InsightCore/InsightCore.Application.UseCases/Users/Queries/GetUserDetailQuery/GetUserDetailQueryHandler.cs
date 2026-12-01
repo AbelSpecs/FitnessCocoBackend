@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using InsightCore.Application.DTO;
 using InsightCore.Application.Interface.Persistence;
 using InsightCore.Domain.Entities;
@@ -59,6 +59,7 @@ namespace InsightCore.Application.UseCases.Users.Queries.GetUserRolesDetailQuery
                 var user = await _unitOfWork.Users.GetByIdAsync(request.UserId);
                 dto.ProfilePictureKey = user.ProfilePictureKey;
                 dto.BannerPictureKey = user.BannerPictureKey;
+                dto.PreferredLanguage = user.PreferredLanguage;
 
                 return new Response<UserDetailsDto> { IsSuccess = true, Data = dto };
             }

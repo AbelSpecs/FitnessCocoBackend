@@ -2,9 +2,11 @@ using InsightCore.Application.Interface.Persistence;
 using InsightCore.Application.Interface.Presentation;
 using InsightCore.Domain.Entities;
 using InsightCore.Persistence.Contexts;
+using InsightCore.Transversal.Common.Localization;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -96,15 +98,38 @@ namespace InsightCore.Persistence.Repositories
 
                     await transaction.CommitAsync();
 
-                    _studentsRepository.GetByIdAsync(entity.StudentId).ContinueWith(async studentTask =>
+                    try
                     {
-                        var student = await studentTask;
+                        var student = await _studentsRepository.GetByIdAsync(entity.StudentId);
                         if (student != null)
                         {
+                            var userLang = await _context.Users.AsNoTracking()
+                                .Where(u => u.Id == student.UserId)
+                                .Select(u => u.PreferredLanguage)
+                                .FirstOrDefaultAsync();
+
+                            if (string.IsNullOrWhiteSpace(userLang))
+                            {
+                                userLang = await _context.UserDeviceTokens.AsNoTracking()
+                                    .Where(t => t.UserId == student.UserId && t.IsActive && t.Language != null)
+                                    .OrderByDescending(t => t.UpdatedAt)
+                                    .Select(t => t.Language)
+                                    .FirstOrDefaultAsync();
+                            }
+
+                            var recipientLang = LanguageHelper.ResolveForRecipient(userLang);
+                            var isEn = LanguageHelper.IsEnglish(recipientLang);
+                            var pushTitle = isEn
+                                ? "New Exercise Assigned!"
+                                : "Nuevo Ejercicio Asignado!!";
+                            var pushBody = isEn
+                                ? $"You have a new exercise scheduled for {entity.ScheduledDate.ToString("MMM dd, yyyy", CultureInfo.InvariantCulture)}."
+                                : $"Tienes un nuevo ejercicio programado para el {entity.ScheduledDate:dd/MM/yyyy}.";
+
                             await _firebaseNotificationService.SendPushToUserAsync(
                                 userId: student.UserId,
-                                title: "Nuevo Ejercicio Asignado!!",
-                                body: $"Tienes un nuevo ejercicio programado para el {entity.ScheduledDate:dd/MM/yyyy}.",
+                                title: pushTitle,
+                                body: pushBody,
                                 data: new Dictionary<string, string>
                                 {
                                     { "type", "new_daily_exercise" },
@@ -113,7 +138,11 @@ namespace InsightCore.Persistence.Repositories
                                 }
                             );
                         }
-                    });
+                    }
+                    catch
+                    {
+                        // No interrumpir el flujo principal si falla la notificación push
+                    }
 
                     return entity;
                 }

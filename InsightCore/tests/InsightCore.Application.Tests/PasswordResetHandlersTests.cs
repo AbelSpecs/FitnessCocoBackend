@@ -68,7 +68,7 @@ namespace InsightCore.Application.Tests
             Assert.True(result.IsSuccess);
             Assert.NotNull(user.PasswordResetToken);
             Assert.True(user.PasswordResetTokenExpiry > DateTime.UtcNow);
-            _mockEmailService.Verify(e => e.SendPasswordResetEmailAsync(user.Email, It.Is<string>(link => link.Contains("reset-password?code=")), user.FirstName), Times.Once);
+            _mockEmailService.Verify(e => e.SendPasswordResetEmailAsync(user.Email, It.Is<string>(link => link.Contains("reset-password?code=")), user.FirstName, It.IsAny<string?>()), Times.Once);
         }
 
         [Fact]
@@ -91,7 +91,7 @@ namespace InsightCore.Application.Tests
 
             // Assert
             Assert.True(result.IsSuccess);
-            _mockEmailService.Verify(e => e.SendPasswordResetEmailAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+            _mockEmailService.Verify(e => e.SendPasswordResetEmailAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string?>()), Times.Never);
         }
 
         [Fact]
@@ -140,7 +140,7 @@ namespace InsightCore.Application.Tests
             Assert.Null(user.PasswordResetToken);
             Assert.Null(user.PasswordResetTokenExpiry);
             Assert.True(user.CheckPassword("NewSecurePassword123!"));
-            _mockEmailService.Verify(e => e.SendPasswordChangedNotificationEmailAsync(user.Email, user.FirstName), Times.Once);
+            _mockEmailService.Verify(e => e.SendPasswordChangedNotificationEmailAsync(user.Email, user.FirstName, It.IsAny<string?>()), Times.Once);
         }
 
         [Fact]

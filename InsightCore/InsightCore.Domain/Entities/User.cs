@@ -53,6 +53,10 @@ namespace InsightCore.Domain.Entities
         [Column("BannerPictureKey")]
         public string? BannerPictureKey { get; set; }
 
+        [MaxLength(5)]
+        [Column("PreferredLanguage")]
+        public string? PreferredLanguage { get; set; }
+
         // Propiedades de compatibilidad con código existente (mapean a las keys)
         [NotMapped]
         public string? ProfilePicture

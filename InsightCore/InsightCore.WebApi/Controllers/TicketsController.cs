@@ -3,6 +3,7 @@ using InsightCore.Application.UseCases.Tickets.Commands.CreateTicketCommand;
 using InsightCore.Application.UseCases.Tickets.Commands.UpdateTicketStatusCommand;
 using InsightCore.Application.UseCases.Tickets.Queries.GetAllTicketsQuery;
 using InsightCore.Application.UseCases.Tickets.Queries.GetMyTicketsQuery;
+using InsightCore.Transversal.Common.Localization;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -36,12 +37,24 @@ namespace InsightCore.WebApi.Controllers
             var userId = TryGetUserId(out var claimUserId) ? claimUserId : (dto.UserId ?? 0);
             if (userId <= 0)
             {
-                return BadRequest(new { isSuccess = false, message = "El UserId del usuario es requerido." });
+                return BadRequest(new
+                {
+                    isSuccess = false,
+                    message = LanguageHelper.Pick(
+                        "El UserId del usuario es requerido.",
+                        "UserId is required.")
+                });
             }
 
             if (string.IsNullOrWhiteSpace(dto.BugName) || string.IsNullOrWhiteSpace(dto.Description))
             {
-                return BadRequest(new { isSuccess = false, message = "El título del bug y la descripción son requeridos." });
+                return BadRequest(new
+                {
+                    isSuccess = false,
+                    message = LanguageHelper.Pick(
+                        "El título del bug y la descripción son requeridos.",
+                        "Bug title and description are required.")
+                });
             }
 
             var response = await _mediator.Send(new CreateTicketCommand(
