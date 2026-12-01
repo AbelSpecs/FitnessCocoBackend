@@ -37,18 +37,18 @@ namespace InsightCore.WebApi.Controllers
 
         [AllowAnonymous]
         [HttpGet("muscle-group/{muscleGroupId}")]
-        public async Task<IActionResult> GetByMuscleGroup(int muscleGroupId)
+        public async Task<IActionResult> GetByMuscleGroup(int muscleGroupId, [FromQuery] int? coachId = null)
         {
-            var result = await _mediator.Send(new GetExercisesByMuscleGroupQuery { MuscleGroupId = muscleGroupId });
+            var result = await _mediator.Send(new GetExercisesByMuscleGroupQuery { MuscleGroupId = muscleGroupId, CoachId = coachId });
             if (result.IsSuccess) return Ok(result);
             return BadRequest(result);
         }
 
         [AllowAnonymous]
         [HttpGet("by-muscle-name/{name}")]
-        public async Task<IActionResult> GetByMuscleName(string name)
+        public async Task<IActionResult> GetByMuscleName(string name, [FromQuery] int? coachId = null)
         {
-            var result = await _mediator.Send(new GetExercisesByMuscleNameQuery { Name = name });
+            var result = await _mediator.Send(new GetExercisesByMuscleNameQuery { Name = name, CoachId = coachId });
             if (result.IsSuccess) return Ok(result);
             return BadRequest(result);
         }

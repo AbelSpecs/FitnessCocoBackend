@@ -57,9 +57,13 @@ namespace InsightCore.Application.UseCases.Users.Queries.GetUserRolesDetailQuery
                 }
 
                 var user = await _unitOfWork.Users.GetByIdAsync(request.UserId);
-                dto.ProfilePictureKey = user.ProfilePictureKey;
-                dto.BannerPictureKey = user.BannerPictureKey;
-                dto.PreferredLanguage = user.PreferredLanguage;
+                if (user != null)
+                {
+                    dto.ProfilePictureKey = user.ProfilePictureKey;
+                    dto.BannerPictureKey = user.BannerPictureKey;
+                    dto.PreferredLanguage = user.PreferredLanguage;
+                    dto.IsAdmin = user.IsAdmin;
+                }
 
                 return new Response<UserDetailsDto> { IsSuccess = true, Data = dto };
             }
