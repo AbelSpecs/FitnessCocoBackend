@@ -11,5 +11,6 @@ namespace InsightCore.Application.DTO
         public string? ProfilePictureKey { get; set; }
         public string? BannerPictureKey { get; set; }
         public string? PreferredLanguage { get; set; }
+        public bool IsAdmin { get; set; }
     }
 }

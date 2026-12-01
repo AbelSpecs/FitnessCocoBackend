@@ -31,6 +31,10 @@ namespace InsightCore.Application.UseCases.Exercises.Queries.GetExercisesByMuscl
                 // repository does not have direct method for name; use GetAll and filter by muscle name via navigation
                 var all = await _repository.GetAllAsync();
                 var filtered = all.Where(e => e.MuscleGroup != null && e.MuscleGroup.Name.Contains(request.Name, StringComparison.OrdinalIgnoreCase));
+                if (request.CoachId.HasValue && request.CoachId.Value > 0)
+                {
+                    filtered = filtered.Where(e => (e.CoachId == null && !e.IsCustom) || e.CoachId == request.CoachId.Value);
+                }
                 response.Data = _mapper.Map<IEnumerable<ExerciseDto>>(filtered);
                 response.IsSuccess = true;
             }

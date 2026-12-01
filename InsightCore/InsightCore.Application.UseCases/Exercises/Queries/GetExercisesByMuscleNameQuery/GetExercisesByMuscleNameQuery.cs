@@ -7,5 +7,6 @@ namespace InsightCore.Application.UseCases.Exercises.Queries.GetExercisesByMuscl
     public class GetExercisesByMuscleNameQuery : IRequest<Response<IEnumerable<ExerciseDto>>>
     {
         public string Name { get; set; } = null!;
+        public int? CoachId { get; set; }
     }
 }

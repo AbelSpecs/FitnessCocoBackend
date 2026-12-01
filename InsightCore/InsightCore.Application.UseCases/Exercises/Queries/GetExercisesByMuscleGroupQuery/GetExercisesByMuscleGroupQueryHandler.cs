@@ -5,6 +5,7 @@ using InsightCore.Transversal.Common;
 using MediatR;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -27,6 +28,10 @@ namespace InsightCore.Application.UseCases.Exercises.Queries.GetExercisesByMuscl
             try
             {
                 var list = await _repository.GetByMuscleGroupIdAsync(request.MuscleGroupId);
+                if (request.CoachId.HasValue && request.CoachId.Value > 0)
+                {
+                    list = list.Where(e => (e.CoachId == null && !e.IsCustom) || e.CoachId == request.CoachId.Value);
+                }
                 response.Data = _mapper.Map<IEnumerable<ExerciseDto>>(list);
                 response.IsSuccess = true;
             }
