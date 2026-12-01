@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using InsightCore.Application.DTO;
 using InsightCore.Application.Interface.Integration;
+using InsightCore.Transversal.Common.Localization;
 using Microsoft.Extensions.Logging;
 
 namespace InsightCore.Infrastructure.Integration.OpenFoodFacts
@@ -30,26 +31,32 @@ namespace InsightCore.Infrastructure.Integration.OpenFoodFacts
         public async Task<FoodProductDto?> GetProductByBarcodeAsync(string barcode, CancellationToken cancellationToken)
         {
             if (string.IsNullOrWhiteSpace(barcode)) return null;
-            var url = $"product/{Uri.EscapeDataString(barcode)}.json?lc=es";
+            var isEn = LanguageHelper.IsEnglish();
+            var lc = isEn ? "en" : "es";
+            var host = isEn ? "https://world.openfoodfacts.org/api/v2/" : "https://es.openfoodfacts.org/api/v2/";
+            var url = $"{host}product/{Uri.EscapeDataString(barcode)}.json?lc={lc}";
             using var resp = await _http.GetAsync(url, cancellationToken);
             if (!resp.IsSuccessStatusCode) return null;
             using var stream = await resp.Content.ReadAsStreamAsync(cancellationToken);
             var wrapper = await JsonSerializer.DeserializeAsync<ProductResponse>(stream, _jsonOptions, cancellationToken);
             if (wrapper?.Product == null) return null;
-            return MapProduct(wrapper.Product);
+            return MapProduct(wrapper.Product, isEn);
         }
 
         public async Task<PagedResult<FoodProductDto>> SearchProductsAsync(string searchTerm, int page, int pageSize, CancellationToken cancellationToken)
         {
-            var fields = "code,product_name,product_name_es,product_name_nl,nutriments,image_front_url";
+            var isEn = LanguageHelper.IsEnglish();
+            var lc = isEn ? "en" : "es";
+            var host = isEn ? "https://world.openfoodfacts.org" : "https://es.openfoodfacts.org";
+            var fields = "code,product_name,product_name_en,product_name_es,product_name_nl,nutriments,image_front_url";
 
             // Use the classic CGI search endpoint which reliably honors search_terms and fields.
-            var url = $"https://es.openfoodfacts.org/cgi/search.pl?search_terms={Uri.EscapeDataString(searchTerm ?? string.Empty)}&search_simple=1&action=process&json=1&page={page}&page_size={pageSize}&fields={fields}&lc=es";
+            var url = $"{host}/cgi/search.pl?search_terms={Uri.EscapeDataString(searchTerm ?? string.Empty)}&search_simple=1&action=process&json=1&page={page}&page_size={pageSize}&fields={fields}&lc={lc}";
 
             using var request = new HttpRequestMessage(HttpMethod.Get, url);
             request.Headers.CacheControl = new CacheControlHeaderValue { NoCache = true };
             if (!request.Headers.Contains("Accept-Language"))
-                request.Headers.AcceptLanguage.ParseAdd("es-ES,es;q=0.9");
+                request.Headers.AcceptLanguage.ParseAdd(isEn ? "en-US,en;q=0.9" : "es-ES,es;q=0.9");
 
             _logger.LogDebug("OpenFoodFacts search URL: {Url}", url);
 
@@ -65,7 +72,7 @@ namespace InsightCore.Infrastructure.Integration.OpenFoodFacts
 
             var sr = JsonSerializer.Deserialize<SearchResponse>(content, _jsonOptions);
             var items = (sr?.Products ?? Array.Empty<Product>())
-                        .Select(MapProduct)
+                        .Select(p => MapProduct(p, isEn))
                         .Where(x => x != null)
                         .Cast<FoodProductDto>()
                         .ToArray();
@@ -73,10 +80,12 @@ namespace InsightCore.Infrastructure.Integration.OpenFoodFacts
             return new PagedResult<FoodProductDto>(items, total, page, pageSize);
         }
 
-        private static FoodProductDto? MapProduct(Product p)
+        private static FoodProductDto? MapProduct(Product p, bool isEn)
         {
             if (p == null) return null;
-            var name = p.ProductNameEs ?? p.ProductNameNl ?? p.ProductName ?? string.Empty;
+            var name = isEn
+                ? (p.ProductNameEn ?? p.ProductName ?? p.ProductNameEs ?? p.ProductNameNl ?? string.Empty)
+                : (p.ProductNameEs ?? p.ProductNameNl ?? p.ProductName ?? p.ProductNameEn ?? string.Empty);
             var nutr = p.Nutriments ?? new Nutriments();
 
             double? calories = nutr.EnergyKcal100g;
@@ -104,6 +113,7 @@ namespace InsightCore.Infrastructure.Integration.OpenFoodFacts
         {
             [JsonPropertyName("code")] public string? Code { get; init; }
             [JsonPropertyName("product_name")] public string? ProductName { get; init; }
+            [JsonPropertyName("product_name_en")] public string? ProductNameEn { get; init; }
             [JsonPropertyName("product_name_es")] public string? ProductNameEs { get; init; }
             [JsonPropertyName("product_name_nl")] public string? ProductNameNl { get; init; }
             [JsonPropertyName("image_front_url")] public string? ImageFrontUrl { get; init; }

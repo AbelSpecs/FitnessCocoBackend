@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -19,8 +19,15 @@ namespace InsightCore.Domain.Entities
         [Column("Name")]
         public string Name { get; set; } = null!;
 
+        [MaxLength(50)]
+        [Column("NameEn")]
+        public string? NameEn { get; set; }
+
         [Column("Description")]
         public string? Description { get; set; }
+
+        [Column("DescriptionEn")]
+        public string? DescriptionEn { get; set; }
 
         [MaxLength(255)]
         [Column("ImageUrl")]

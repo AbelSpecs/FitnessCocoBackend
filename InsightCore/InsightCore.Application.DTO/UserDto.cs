@@ -22,6 +22,7 @@ namespace InsightCore.Application.DTO
         public string? Token { get; set; }
         public string? ProfilePictureKey { get; set; }
         public string? BannerPictureKey { get; set; }
+        public string? PreferredLanguage { get; set; }
         
 
     }

@@ -75,7 +75,8 @@ namespace InsightCore.Application.Tests
                 "lucas@example.com",
                 "Lucas Silva",
                 "¡Vamos Lucas, no pierdas tu racha hoy!",
-                "Coach Alex"), Times.Once);
+                "Coach Alex",
+                It.IsAny<string?>()), Times.Once);
         }
 
         [Fact]
@@ -102,7 +103,7 @@ namespace InsightCore.Application.Tests
             Assert.False(result.IsSuccess);
             Assert.False(result.Data);
             _mockEmailService.Verify(e => e.SendMotivationEmailAsync(
-                It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+                It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string?>()), Times.Never);
         }
     }
 }

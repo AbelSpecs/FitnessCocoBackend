@@ -1,5 +1,6 @@
 using InsightCore.Application.Interface.Presentation;
 using InsightCore.Persistence.Contexts;
+using InsightCore.Transversal.Common.Localization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -95,6 +96,16 @@ namespace InsightCore.WebApi.Workers
             _logger.LogInformation("Verificando rutinas pendientes para la fecha {date}", tomorrow);
 
             var coaches = await context.Coaches.AsNoTracking().ToListAsync(ct);
+            var coachUserIds = coaches.Select(c => c.UserId).Distinct().ToList();
+            var userLanguages = await context.Users.AsNoTracking()
+                .Where(u => coachUserIds.Contains(u.Id))
+                .ToDictionaryAsync(u => u.Id, u => u.PreferredLanguage, ct);
+            var deviceLanguages = await context.UserDeviceTokens.AsNoTracking()
+                .Where(t => coachUserIds.Contains(t.UserId) && t.IsActive && t.Language != null)
+                .OrderByDescending(t => t.UpdatedAt)
+                .GroupBy(t => t.UserId)
+                .Select(g => new { UserId = g.Key, Language = g.First().Language })
+                .ToDictionaryAsync(x => x.UserId, x => x.Language, ct);
 
             foreach (var coach in coaches)
             {
@@ -115,11 +126,26 @@ namespace InsightCore.WebApi.Workers
 
                 if (pendingCount > 0)
                 {
-                    _logger.LogInformation("Coach {coachId} (User {userId}) tiene {count} alumno(s) sin rutina para {tomorrow}. Enviando Push...", coach.Id, coach.UserId, pendingCount, tomorrow);
+                    userLanguages.TryGetValue(coach.UserId, out var prefLang);
+                    if (string.IsNullOrWhiteSpace(prefLang))
+                    {
+                        deviceLanguages.TryGetValue(coach.UserId, out prefLang);
+                    }
+
+                    var coachLang = LanguageHelper.ResolveForRecipient(prefLang);
+                    var isEn = LanguageHelper.IsEnglish(coachLang);
+                    var pushTitle = isEn
+                        ? "Pending routines for tomorrow 📋"
+                        : "Rutinas pendientes para mañana 📋";
+                    var pushBody = isEn
+                        ? $"You have {pendingCount} student(s) without a routine for tomorrow. Plan them in time!"
+                        : $"Tienes {pendingCount} alumno(s) sin rutina para mañana. ¡Planifícalas a tiempo!";
+
+                    _logger.LogInformation("Coach {coachId} (User {userId}, lang={lang}) tiene {count} alumno(s) sin rutina para {tomorrow}. Enviando Push...", coach.Id, coach.UserId, coachLang, pendingCount, tomorrow);
                     await notificationService.SendPushToUserAsync(
                         userId: coach.UserId,
-                        title: "Rutinas pendientes para mañana 📋",
-                        body: $"Tienes {pendingCount} alumno(s) sin rutina para mañana. ¡Planifícalas a tiempo!",
+                        title: pushTitle,
+                        body: pushBody,
                         data: new Dictionary<string, string>
                         {
                             { "type", "coach_pending_routines" }

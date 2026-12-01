@@ -1,5 +1,6 @@
 using InsightCore.Application.Interface.Persistence;
 using InsightCore.Transversal.Common;
+using InsightCore.Transversal.Common.Localization;
 using MediatR;
 using System;
 using System.Text;
@@ -37,37 +38,73 @@ namespace InsightCore.Application.UseCases.Users.Commands.ConfirmEmailCommand
                     // Formato esperado: "{userId}:{token}"
                     var separatorIndex = rawPayload.IndexOf(':');
                     if (separatorIndex <= 0)
-                        return new Response<string> { IsSuccess = false, Message = "El código de activación es inválido." };
+                        return new Response<string>
+                        {
+                            IsSuccess = false,
+                            Message = LanguageHelper.Pick(
+                                "El código de activación es inválido.",
+                                "The activation code is invalid.")
+                        };
 
                     userId = int.Parse(rawPayload[..separatorIndex]);
                     token = rawPayload[(separatorIndex + 1)..];
                 }
                 catch
                 {
-                    return new Response<string> { IsSuccess = false, Message = "El código de activación tiene un formato inválido." };
+                    return new Response<string>
+                    {
+                        IsSuccess = false,
+                        Message = LanguageHelper.Pick(
+                            "El código de activación tiene un formato inválido.",
+                            "The activation code has an invalid format.")
+                    };
                 }
 
                 // 2. Buscar el usuario internamente usando el userId extraído del código opaco
                 var user = await _unitOfWork.Users.GetByIdAsync(userId);
                 if (user is null)
                 {
-                    return new Response<string> { IsSuccess = false, Message = "El código de activación es inválido o ya expiró." };
+                    return new Response<string>
+                    {
+                        IsSuccess = false,
+                        Message = LanguageHelper.Pick(
+                            "El código de activación es inválido o ya expiró.",
+                            "The activation code is invalid or has expired.")
+                    };
                 }
 
                 if (user.EmailConfirmed)
                 {
-                    return new Response<string> { IsSuccess = true, Message = "El correo ya ha sido confirmado previamente." };
+                    return new Response<string>
+                    {
+                        IsSuccess = true,
+                        Message = LanguageHelper.Pick(
+                            "El correo ya ha sido confirmado previamente.",
+                            "Your email address has already been confirmed.")
+                    };
                 }
 
                 // 3. Comparar el token extraído del código con el almacenado en BD
                 if (string.IsNullOrWhiteSpace(user.EmailConfirmationToken) || user.EmailConfirmationToken != token)
                 {
-                    return new Response<string> { IsSuccess = false, Message = "El código de activación es inválido o ya fue utilizado." };
+                    return new Response<string>
+                    {
+                        IsSuccess = false,
+                        Message = LanguageHelper.Pick(
+                            "El código de activación es inválido o ya fue utilizado.",
+                            "The activation code is invalid or has already been used.")
+                    };
                 }
 
                 if (!user.EmailConfirmationTokenExpiry.HasValue || user.EmailConfirmationTokenExpiry.Value <= DateTime.UtcNow)
                 {
-                    return new Response<string> { IsSuccess = false, Message = "El enlace de activación ha expirado. Solicita uno nuevo." };
+                    return new Response<string>
+                    {
+                        IsSuccess = false,
+                        Message = LanguageHelper.Pick(
+                            "El enlace de activación ha expirado. Solicita uno nuevo.",
+                            "The activation link has expired. Please request a new one.")
+                    };
                 }
 
                 // 4. Confirmar cuenta y limpiar token de BD
@@ -79,10 +116,22 @@ namespace InsightCore.Application.UseCases.Users.Commands.ConfirmEmailCommand
 
                 if (!updated)
                 {
-                    return new Response<string> { IsSuccess = false, Message = "No se pudo actualizar el estado del usuario." };
+                    return new Response<string>
+                    {
+                        IsSuccess = false,
+                        Message = LanguageHelper.Pick(
+                            "No se pudo actualizar el estado del usuario.",
+                            "Could not update user status.")
+                    };
                 }
 
-                return new Response<string> { IsSuccess = true, Message = "Correo confirmado. Ahora puedes iniciar sesión." };
+                return new Response<string>
+                {
+                    IsSuccess = true,
+                    Message = LanguageHelper.Pick(
+                        "Correo confirmado. Ahora puedes iniciar sesión.",
+                        "Email confirmed. You can now sign in.")
+                };
             }
             catch (Exception ex)
             {

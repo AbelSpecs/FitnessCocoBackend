@@ -1,6 +1,7 @@
 using InsightCore.Application.DTO;
 using InsightCore.Domain.Entities;
 using InsightCore.Domain.Enums;
+using InsightCore.Transversal.Common.Localization;
 
 namespace InsightCore.Application.UseCases.Common.Services
 {
@@ -107,12 +108,12 @@ namespace InsightCore.Application.UseCases.Common.Services
         // ─── Clasificación OMS del IMC ────────────────────────────────────────────────
         private static string ClassifyBmi(double bmi) => bmi switch
         {
-            < 18.5 => "Bajo peso",
-            < 25.0 => "Normal",
-            < 30.0 => "Sobrepeso",
-            < 35.0 => "Obesidad I",
-            < 40.0 => "Obesidad II",
-            _      => "Obesidad III"
+            < 18.5 => LanguageHelper.Pick("Bajo peso", "Underweight"),
+            < 25.0 => LanguageHelper.Pick("Normal", "Normal"),
+            < 30.0 => LanguageHelper.Pick("Sobrepeso", "Overweight"),
+            < 35.0 => LanguageHelper.Pick("Obesidad I", "Obesity I"),
+            < 40.0 => LanguageHelper.Pick("Obesidad II", "Obesity II"),
+            _      => LanguageHelper.Pick("Obesidad III", "Obesity III")
         };
     }
 }

@@ -7,6 +7,7 @@ using InsightCore.Persistence.Repositories;
 using InsightCore.WebApi.Modules.Authentication;
 using InsightCore.WebApi.Modules.Feature;
 using InsightCore.WebApi.Modules.Injection;
+using InsightCore.WebApi.Modules.Localization;
 using InsightCore.WebApi.Modules.Middleware;
 using InsightCore.WebApi.Modules.RateLimiter;
 using InsightCore.WebApi.Modules.Redis;
@@ -134,6 +135,7 @@ app.UseSwaggerUI(c => {
 app.UseRouting();
 app.UseCors("MainPolicy");
 
+app.UsePyrosLocalization();
 app.AddMiddleware();
 app.UseAuthentication();
 app.UseAuthorization();

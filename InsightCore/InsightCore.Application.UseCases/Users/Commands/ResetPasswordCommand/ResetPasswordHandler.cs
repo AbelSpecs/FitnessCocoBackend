@@ -2,6 +2,7 @@ using InsightCore.Application.Interface.Persistence;
 using InsightCore.Application.Interface.Presentation;
 using InsightCore.Domain.Entities;
 using InsightCore.Transversal.Common;
+using InsightCore.Transversal.Common.Localization;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using System;
@@ -66,7 +67,9 @@ namespace InsightCore.Application.UseCases.Users.Commands.ResetPasswordCommand
                     return new Response<string>
                     {
                         IsSuccess = false,
-                        Message = "El código o enlace de recuperación es inválido o ha expirado."
+                        Message = LanguageHelper.Pick(
+                            "El código o enlace de recuperación es inválido o ha expirado.",
+                            "The recovery code or link is invalid or has expired.")
                     };
                 }
 
@@ -76,7 +79,9 @@ namespace InsightCore.Application.UseCases.Users.Commands.ResetPasswordCommand
                     return new Response<string>
                     {
                         IsSuccess = false,
-                        Message = "El token de recuperación es inválido o ya ha sido utilizado."
+                        Message = LanguageHelper.Pick(
+                            "El token de recuperación es inválido o ya ha sido utilizado.",
+                            "The recovery token is invalid or has already been used.")
                     };
                 }
 
@@ -85,7 +90,9 @@ namespace InsightCore.Application.UseCases.Users.Commands.ResetPasswordCommand
                     return new Response<string>
                     {
                         IsSuccess = false,
-                        Message = "El enlace de recuperación ha expirado. Por favor, solicita uno nuevo."
+                        Message = LanguageHelper.Pick(
+                            "El enlace de recuperación ha expirado. Por favor, solicita uno nuevo.",
+                            "The recovery link has expired. Please request a new one.")
                     };
                 }
 
@@ -102,14 +109,17 @@ namespace InsightCore.Application.UseCases.Users.Commands.ResetPasswordCommand
                     return new Response<string>
                     {
                         IsSuccess = false,
-                        Message = "No fue posible actualizar la contraseña. Intenta nuevamente."
+                        Message = LanguageHelper.Pick(
+                            "No fue posible actualizar la contraseña. Intenta nuevamente.",
+                            "Could not update the password. Please try again.")
                     };
                 }
 
                 // 4. Notificar al usuario por correo electrónico del cambio exitoso por motivos de seguridad
+                var emailLang = LanguageHelper.ResolveForSelfAction(user.PreferredLanguage);
                 try
                 {
-                    await _emailService.SendPasswordChangedNotificationEmailAsync(user.Email, user.FirstName);
+                    await _emailService.SendPasswordChangedNotificationEmailAsync(user.Email, user.FirstName, emailLang);
                 }
                 catch (Exception ex)
                 {
@@ -119,7 +129,9 @@ namespace InsightCore.Application.UseCases.Users.Commands.ResetPasswordCommand
                 return new Response<string>
                 {
                     IsSuccess = true,
-                    Message = "Contraseña restablecida exitosamente. Ya puedes iniciar sesión con tu nueva clave."
+                    Message = LanguageHelper.Pick(
+                        "Contraseña restablecida exitosamente. Ya puedes iniciar sesión con tu nueva clave.",
+                        "Password reset successfully. You can now sign in with your new password.")
                 };
             }
             catch (Exception ex)

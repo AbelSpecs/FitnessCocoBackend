@@ -23,6 +23,8 @@ namespace InsightCore.Domain.Entities
         public string Platform { get; set; } = "android";
         [MaxLength(100)]
         public string? DeviceModel { get; set; }
+        [MaxLength(5)]
+        public string? Language { get; set; }
         public bool IsActive { get; set; } = true;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;

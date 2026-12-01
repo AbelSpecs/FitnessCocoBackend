@@ -10,6 +10,7 @@ using InsightCore.Application.UseCases.Exercises.Commands.CreateExerciseCommand;
 using InsightCore.Application.UseCases.Students.Queries.GetStudentQuery;
 using InsightCore.Application.UseCases.Users.Commands.RegisterUserCommand;
 using InsightCore.Domain.Entities;
+using InsightCore.Transversal.Common.Localization;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -34,12 +35,17 @@ namespace InsightCore.Application.UseCases.Common.Mappings
                 .ForMember(dest => dest.BiologicalSex, opt => opt.Ignore());
             CreateMap<Student, CreateOrUpdateStudentDto>().ReverseMap();
             CreateMap<Exercise, ExerciseDto>()
-                .ForMember(dest => dest.MuscleGroup, opt => opt.MapFrom(src => src.MuscleGroup != null ? src.MuscleGroup.Name : null))
+                .ForMember(dest => dest.MuscleGroup, opt => opt.MapFrom(src => src.MuscleGroup != null
+                    ? CatalogTranslations.TranslateMuscleGroupName(src.MuscleGroup.Name, src.MuscleGroup.NameEn, null)
+                    : null))
                 .ForMember(dest => dest.MuscleGroupId, opt => opt.MapFrom(src => src.MuscleGroupId))
                 .ReverseMap()
                 .ForMember(dest => dest.MuscleGroup, opt => opt.Ignore())
                 .ForMember(dest => dest.MuscleGroupId, opt => opt.MapFrom(src => src.MuscleGroupId));
-            CreateMap<MuscleGroup, MuscleGroupDto>().ReverseMap();
+            CreateMap<MuscleGroup, MuscleGroupDto>()
+                .ForMember(dest => dest.Name, opt => opt.MapFrom(src => CatalogTranslations.TranslateMuscleGroupName(src.Name, src.NameEn, null)))
+                .ForMember(dest => dest.Description, opt => opt.MapFrom(src => CatalogTranslations.TranslateOptionalText(src.Description, src.DescriptionEn, null)))
+                .ReverseMap();
             CreateMap<DailyExerciseSet, DailyExerciseSetDto>().ReverseMap();
             CreateMap<DailyStudentExercise, AssignDailyExerciseDto>()
                 .ForMember(dest => dest.DailyExerciseSets, opt => opt.MapFrom(src => src.DailyExerciseSets))
@@ -53,7 +59,9 @@ namespace InsightCore.Application.UseCases.Common.Mappings
             CreateMap<City, UpdateCityCommand>().ReverseMap();
             CreateMap<CoachQRToken, CoachQRTokenDto>().ReverseMap();
             CreateMap<CoachQRToken, GetStudentQuery>().ReverseMap();
-            CreateMap<CountryDto,Country>().ReverseMap();
+            CreateMap<Country, CountryDto>()
+                .ForMember(dest => dest.Name, opt => opt.MapFrom(src => CatalogTranslations.TranslateCountryName(src.Name, src.NameEn, null)))
+                .ReverseMap();
             CreateMap<Country, CreateCountryCommand>().ReverseMap();            
             CreateMap<Coach, UserDetailsDto>().ReverseMap();
             CreateMap<Coach, CoachDetailDto>().ReverseMap();

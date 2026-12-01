@@ -1,4 +1,4 @@
-﻿using InsightCore.Application.DTO;
+using InsightCore.Application.DTO;
 using InsightCore.Transversal.Common;
 using MediatR;
 using System;
@@ -56,5 +56,8 @@ namespace InsightCore.Application.UseCases.Users.Commands.RegisterUserCommand
         [DataType(DataType.Date)]
         [DisplayName("Fecha de nacimiento")]
         public DateTime Birthdate { get; set; }
+
+        [StringLength(5)]
+        public string? PreferredLanguage { get; set; }
     }
 }
