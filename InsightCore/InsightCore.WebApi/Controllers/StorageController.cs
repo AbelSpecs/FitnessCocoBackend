@@ -154,8 +154,8 @@ namespace InsightCore.WebApi.Controllers
 
             if (exercise.CoachId == null)
             {
-                // Ejercicio general: únicamente administradores pueden subir o reemplazar su video
-                if (requester == null || !requester.IsAdmin)
+                // Ejercicio general: administradores y supervisores pueden subir o reemplazar su video
+                if (requester == null || !(requester.IsAdmin || requester.IsSupervisor))
                     return StatusCode(StatusCodes.Status403Forbidden, new { message = "No tienes permisos para subir videos a ejercicios generales." });
 
                 key = $"videos/general/ejercicios/{exerciseId}{ext}";

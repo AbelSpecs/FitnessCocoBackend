@@ -48,7 +48,7 @@ namespace InsightCore.Application.UseCases.Exercises.Commands.UpdateExerciseComm
                         ? await _usersRepository.GetByIdAsync(request.RequesterUserId.Value)
                         : null;
 
-                    if (requester == null || !requester.IsAdmin)
+                    if (requester == null || !(requester.IsAdmin || requester.IsSupervisor))
                     {
                         response.IsSuccess = false;
                         response.Message = "No tienes permisos para editar ejercicios generales.";
