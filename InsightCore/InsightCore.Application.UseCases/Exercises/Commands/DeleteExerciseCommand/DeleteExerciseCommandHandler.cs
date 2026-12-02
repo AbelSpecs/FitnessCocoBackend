@@ -40,6 +40,7 @@ namespace InsightCore.Application.UseCases.Exercises.Commands.DeleteExerciseComm
                         ? await _usersRepository.GetByIdAsync(request.RequesterUserId.Value)
                         : null;
 
+                    // Solo los administradores pueden eliminar ejercicios generales (los supervisores solo crean/editan)
                     if (requester == null || !requester.IsAdmin)
                     {
                         response.IsSuccess = false;

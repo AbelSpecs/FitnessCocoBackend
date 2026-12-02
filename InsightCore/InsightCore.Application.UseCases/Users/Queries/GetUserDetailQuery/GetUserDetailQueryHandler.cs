@@ -63,6 +63,7 @@ namespace InsightCore.Application.UseCases.Users.Queries.GetUserRolesDetailQuery
                     dto.BannerPictureKey = user.BannerPictureKey;
                     dto.PreferredLanguage = user.PreferredLanguage;
                     dto.IsAdmin = user.IsAdmin;
+                    dto.IsSupervisor = user.IsSupervisor;
                 }
 
                 return new Response<UserDetailsDto> { IsSuccess = true, Data = dto };

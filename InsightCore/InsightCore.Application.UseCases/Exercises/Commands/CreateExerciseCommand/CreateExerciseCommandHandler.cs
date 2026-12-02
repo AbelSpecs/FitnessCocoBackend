@@ -42,7 +42,7 @@ namespace InsightCore.Application.UseCases.Exercises.Commands.CreateExerciseComm
                         ? await _usersRepository.GetByIdAsync(request.RequesterUserId.Value)
                         : null;
 
-                    if (requester == null || !requester.IsAdmin)
+                    if (requester == null || !(requester.IsAdmin || requester.IsSupervisor))
                     {
                         response.IsSuccess = false;
                         response.Message = "No tienes permisos para crear ejercicios generales.";

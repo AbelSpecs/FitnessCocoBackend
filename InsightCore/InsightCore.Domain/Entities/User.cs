@@ -35,6 +35,8 @@ namespace InsightCore.Domain.Entities
         public bool Status { get; set; }
         [Column("IsAdmin")]
         public bool IsAdmin { get; set; } = false;
+        [Column("IsSupervisor")]
+        public bool IsSupervisor { get; set; } = false;
         public DateTime? DeletedDate { get; set; }
         public string? Token { get; set; }
         public DateTime? TokenExpiry { get; set; }
