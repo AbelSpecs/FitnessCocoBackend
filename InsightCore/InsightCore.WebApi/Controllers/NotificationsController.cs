@@ -178,7 +178,7 @@ namespace InsightCore.WebApi.Controllers
                     "This is a test of the PyrosFit notification system",
                     recipientLang);
 
-            var sent = await _notificationService.SendPushToUserAsync(
+            var dispatchResult = await _notificationService.SendPushWithDiagnosticsAsync(
                 dto.UserId,
                 title,
                 body,
@@ -187,12 +187,17 @@ namespace InsightCore.WebApi.Controllers
 
             return Ok(new
             {
-                success = sent,
-                message = sent
+                success = dispatchResult.AnySucceeded,
+                totalTokens = dispatchResult.TotalTokens,
+                successCount = dispatchResult.SuccessCount,
+                failureCount = dispatchResult.FailureCount,
+                error = dispatchResult.ErrorMessage,
+                details = dispatchResult.Details,
+                message = dispatchResult.AnySucceeded
                     ? LanguageHelper.Pick("Push enviado exitosamente al usuario", "Push notification sent successfully")
                     : LanguageHelper.Pick(
-                        "No se pudo enviar el push (verifique si el usuario tiene tokens activos)",
-                        "Could not send push notification (verify the user has active tokens)")
+                        "No se pudo enviar el push (verifique los detalles por dispositivo/plataforma)",
+                        "Could not send push notification (check per-device/platform details)")
             });
         }
 
