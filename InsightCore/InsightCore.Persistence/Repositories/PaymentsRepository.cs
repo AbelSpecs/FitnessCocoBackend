@@ -27,6 +27,7 @@ namespace InsightCore.Persistence.Repositories
         public async Task<Payment?> GetByIdAsync(int id)
         {
             return await _context.Set<Payment>()
+                                 .Include(p => p.Plan)
                                  .AsNoTracking()
                                  .FirstOrDefaultAsync(p => p.Id == id);
         }
@@ -48,7 +49,9 @@ namespace InsightCore.Persistence.Repositories
             int page,
             int pageSize)
         {
-            var query = _context.Set<Payment>().AsNoTracking();
+            var query = _context.Set<Payment>()
+                                .Include(p => p.Plan)
+                                .AsNoTracking();
 
             if (userId.HasValue)
                 query = query.Where(p => p.UserId == userId.Value);

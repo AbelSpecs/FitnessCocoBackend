@@ -12,13 +12,20 @@ namespace InsightCore.Application.UseCases.Coaches.Queries.GetCoachProfileQuery
         private readonly ICoachesRepository _coachesRepository;
         private readonly IUsersRepository _usersRepository;
         private readonly ICoachRatingsRepository _ratingsRepository;
+        private readonly ICoachEntitlementService _entitlementService;
         private readonly IMapper _mapper;
 
-        public GetCoachProfileQueryHandler(ICoachesRepository coachesRepository, IUsersRepository usersRepository, ICoachRatingsRepository ratingsRepository, IMapper mapper)
+        public GetCoachProfileQueryHandler(
+            ICoachesRepository coachesRepository,
+            IUsersRepository usersRepository,
+            ICoachRatingsRepository ratingsRepository,
+            ICoachEntitlementService entitlementService,
+            IMapper mapper)
         {
             _coachesRepository = coachesRepository;
             _usersRepository = usersRepository;
             _ratingsRepository = ratingsRepository;
+            _entitlementService = entitlementService;
             _mapper = mapper;
         }
 
@@ -45,6 +52,16 @@ namespace InsightCore.Application.UseCases.Coaches.Queries.GetCoachProfileQuery
             var metrics = await _coachesRepository.GetCoachMetricsAsync(request.CoachId, request.ActiveThresholdDays);
             var (avg, totalCount) = await _ratingsRepository.GetCoachRatingStatsAsync(request.CoachId);
 
+            CoachEntitlementDto? subscription = null;
+            try
+            {
+                subscription = await _entitlementService.GetByCoachIdAsync(coach.Id, cancellationToken);
+            }
+            catch
+            {
+                // Tolerante mientras se ejecuta el script SQL de membresías
+            }
+
             var dto = new CoachProfileDto
             {
                 Id = coach.Id,
@@ -64,7 +81,8 @@ namespace InsightCore.Application.UseCases.Coaches.Queries.GetCoachProfileQuery
                 InactiveStudents = metrics.InactiveStudents,
                 TotalRoutinesCreated = metrics.TotalRoutinesCreated,
                 AverageRating = avg,
-                TotalRatingsCount = totalCount
+                TotalRatingsCount = totalCount,
+                Subscription = subscription
             };
 
             response.Data = dto;

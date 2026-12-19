@@ -32,6 +32,11 @@ namespace InsightCore.Application.DTO
         public string? ReceiptUrl { get; set; }
 
         public string? Notes { get; set; }
+        public int? PlanId { get; set; }
+        public string? PlanCode { get; set; }
+        public string? PlanName { get; set; }
+        public string? BillingCycle { get; set; }
+        public int? CoachSubscriptionId { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }
     }
@@ -75,6 +80,12 @@ namespace InsightCore.Application.DTO
         public string? ReceiptKey { get; set; }
 
         public string? Notes { get; set; }
+
+        /// <summary>Id opcional del plan cuando el pago corresponde a una membresía de entrenador.</summary>
+        public int? PlanId { get; set; }
+
+        /// <summary>Ciclo de facturación opcional (enum BillingCycle): 1=Monthly, 2=Quarterly, 3=Yearly.</summary>
+        public int? BillingCycle { get; set; }
     }
 
     /// <summary>

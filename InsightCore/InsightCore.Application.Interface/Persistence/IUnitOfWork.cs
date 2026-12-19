@@ -13,6 +13,8 @@ namespace InsightCore.Application.Interface.Persistence
         ICoachesRepository Coaches { get; }
         ICoachRatingsRepository CoachRatings { get; }
         IPaymentsRepository Payments { get; }
+        IPlansRepository Plans { get; }
+        ICoachSubscriptionsRepository CoachSubscriptions { get; }
         Task<int> Save(CancellationToken cancellationToken);
     }
 }

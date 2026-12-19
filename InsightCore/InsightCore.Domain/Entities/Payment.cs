@@ -93,12 +93,30 @@ namespace InsightCore.Domain.Entities
         [Column("UpdatedAt")]
         public DateTime? UpdatedAt { get; set; }
 
+        /// <summary>Plan asociado cuando el pago corresponde a una membresía de entrenador.</summary>
+        [Column("PlanId")]
+        public int? PlanId { get; set; }
+
+        /// <summary>Ciclo de facturación seleccionado para el plan (Monthly, Quarterly, Yearly).</summary>
+        [Column("BillingCycle")]
+        public BillingCycle? BillingCycle { get; set; }
+
+        /// <summary>Suscripción activada o extendida al aprobarse este pago.</summary>
+        [Column("CoachSubscriptionId")]
+        public int? CoachSubscriptionId { get; set; }
+
         // ──────────────────────────────────────
         // Navegación (lazy / explícita)
         // ──────────────────────────────────────
 
         [ForeignKey("UserId")]
         public virtual User? User { get; set; }
+
+        [ForeignKey("PlanId")]
+        public virtual Plan? Plan { get; set; }
+
+        [ForeignKey("CoachSubscriptionId")]
+        public virtual CoachSubscription? CoachSubscription { get; set; }
 
         //[ForeignKey("StudentId")]
         //public virtual Student? Student { get; set; }

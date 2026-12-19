@@ -30,5 +30,8 @@ namespace InsightCore.Application.DTO
         // Valoraciones
         public double AverageRating { get; set; }
         public int TotalRatingsCount { get; set; }
+
+        // Membresía y cuotas vigentes del entrenador
+        public CoachEntitlementDto? Subscription { get; set; }
     }
 }

@@ -3,6 +3,7 @@ using InsightCore.Application.UseCases.Coaches.Commands.CreateCoachCommand;
 using InsightCore.Application.UseCases.Coaches.Queries.GetCoachByUserIdQuery;
 using InsightCore.Application.UseCases.Coaches.Queries.GetCoachQuery;
 using InsightCore.Application.UseCases.Coaches.Queries.GetStudentsListByCoachIdQuery;
+using InsightCore.Application.UseCases.Subscriptions.Queries.GetCoachSubscriptionQuery;
 using InsightCore.Transversal.Common;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -88,6 +89,15 @@ namespace InsightCore.WebApi.Controllers
         public async Task<IActionResult> GetStudentsListByCoachId(int coachId)
         {
             var result = await _mediator.Send(new GetStudentsListByCoachIdQuery { CoachId = coachId });
+            if (result.IsSuccess) return Ok(result);
+            return NotFound(result);
+        }
+
+        [AllowAnonymous]
+        [HttpGet("{coachId:int}/subscription")]
+        public async Task<IActionResult> GetCoachSubscription(int coachId, CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(new GetCoachSubscriptionQuery { CoachId = coachId }, cancellationToken);
             if (result.IsSuccess) return Ok(result);
             return NotFound(result);
         }
