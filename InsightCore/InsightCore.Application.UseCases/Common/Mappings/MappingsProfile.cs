@@ -76,12 +76,18 @@ namespace InsightCore.Application.UseCases.Common.Mappings
             CreateMap<UpdateDailyExerciseCommand, DailyStudentExercise>().ReverseMap();
             CreateMap<ExerciseUpdateDto, Exercise>().ReverseMap();
 
+            // ── Planes y Membresías ────────────────────────────────────────────────
+            CreateMap<Plan, PlanDto>();
+
             // ── Pagos ──────────────────────────────────────────────────────────────
             // Entidad → DTO de lectura: enums se proyectan como strings legibles
             CreateMap<Payment, PaymentDto>()
                 .ForMember(dest => dest.Currency,      opt => opt.MapFrom(src => src.Currency.ToString()))
                 .ForMember(dest => dest.PaymentMethod, opt => opt.MapFrom(src => src.PaymentMethod.ToString()))
                 .ForMember(dest => dest.Status,        opt => opt.MapFrom(src => src.Status.ToString()))
+                .ForMember(dest => dest.BillingCycle,  opt => opt.MapFrom(src => src.BillingCycle.HasValue ? src.BillingCycle.Value.ToString() : null))
+                .ForMember(dest => dest.PlanCode,      opt => opt.MapFrom(src => src.Plan != null ? src.Plan.Code : null))
+                .ForMember(dest => dest.PlanName,      opt => opt.MapFrom(src => src.Plan != null ? src.Plan.Name : null))
                 // ReceiptUrl se construye fuera del mapper (p.ej. firmando la key en R2)
                 .ForMember(dest => dest.ReceiptUrl,    opt => opt.Ignore());
 
@@ -91,9 +97,13 @@ namespace InsightCore.Application.UseCases.Common.Mappings
                 .ForMember(dest => dest.Currency, opt => opt.MapFrom(src => (InsightCore.Domain.Enums.PaymentCurrency)src.Currency))
                 .ForMember(dest => dest.PaymentMethod, opt => opt.MapFrom(src => (InsightCore.Domain.Enums.PaymentMethod)src.PaymentMethod))
                 .ForMember(dest => dest.Status, opt => opt.MapFrom(src => (InsightCore.Domain.Enums.PaymentStatus)src.Status))
+                .ForMember(dest => dest.BillingCycle, opt => opt.MapFrom(src => src.BillingCycle.HasValue ? (InsightCore.Domain.Enums.BillingCycle?)src.BillingCycle.Value : null))
+                .ForMember(dest => dest.CoachSubscriptionId, opt => opt.Ignore())
                 .ForMember(dest => dest.CreatedAt, opt => opt.Ignore())
                 .ForMember(dest => dest.UpdatedAt, opt => opt.Ignore())
-                .ForMember(dest => dest.User, opt => opt.Ignore());
+                .ForMember(dest => dest.User, opt => opt.Ignore())
+                .ForMember(dest => dest.Plan, opt => opt.Ignore())
+                .ForMember(dest => dest.CoachSubscription, opt => opt.Ignore());
                 //.ForMember(dest => dest.Student,       opt => opt.Ignore());
 
         }

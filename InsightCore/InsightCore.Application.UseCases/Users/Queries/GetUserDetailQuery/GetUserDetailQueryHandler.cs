@@ -13,11 +13,16 @@ namespace InsightCore.Application.UseCases.Users.Queries.GetUserRolesDetailQuery
     public class GetUserDetailQueryHandler : IRequestHandler<GetUserDetailQuery, Response<UserDetailsDto>>
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ICoachEntitlementService _entitlementService;
         private readonly IMapper _mapper;
 
-        public GetUserDetailQueryHandler(IUnitOfWork unitOfWork, IMapper mapper)
+        public GetUserDetailQueryHandler(
+            IUnitOfWork unitOfWork,
+            ICoachEntitlementService entitlementService,
+            IMapper mapper)
         {
             _unitOfWork = unitOfWork;
+            _entitlementService = entitlementService;
             _mapper = mapper;
         }
 
@@ -54,6 +59,15 @@ namespace InsightCore.Application.UseCases.Users.Queries.GetUserRolesDetailQuery
                     var userCoach = await _unitOfWork.Users.GetByIdAsync(detail.Coach.UserId);
                     dto.Coach.FirstName = userCoach.FirstName;
                     dto.Coach.LastName = userCoach.LastName;
+
+                    try
+                    {
+                        dto.Subscription = await _entitlementService.GetByCoachIdAsync(detail.Coach.Id, cancellationToken);
+                    }
+                    catch
+                    {
+                        // Si la migración SQL de membresías aún no se ha ejecutado, no bloquear el detalle del usuario
+                    }
                 }
 
                 var user = await _unitOfWork.Users.GetByIdAsync(request.UserId);

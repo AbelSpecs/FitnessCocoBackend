@@ -57,6 +57,10 @@ namespace InsightCore.Persistence.Configurations
             builder.Property(p => p.UpdatedAt)
                    .HasColumnType("timestamptz");
 
+            builder.Property(p => p.BillingCycle)
+                   .HasConversion<string>()
+                   .HasMaxLength(20);
+
             // ── Índices ──────────────────────────────────────────────────────────
             // Consultas frecuentes: por usuario, por alumno y por estado
             builder.HasIndex(p => p.UserId)
@@ -72,11 +76,29 @@ namespace InsightCore.Persistence.Configurations
             builder.HasIndex(p => new { p.UserId, p.Status, p.CreatedAt })
                    .HasDatabaseName("IX_Payments_UserId_Status_CreatedAt");
 
+            builder.HasIndex(p => p.PlanId)
+                   .HasDatabaseName("IX_Payments_PlanId");
+
+            builder.HasIndex(p => p.CoachSubscriptionId)
+                   .HasDatabaseName("IX_Payments_CoachSubscriptionId");
+
             // ── Relaciones ───────────────────────────────────────────────────────
             builder.HasOne(p => p.User)
                    .WithMany()
                    .HasForeignKey(p => p.UserId)
                    .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasOne(p => p.Plan)
+                   .WithMany()
+                   .HasForeignKey(p => p.PlanId)
+                   .IsRequired(false)
+                   .OnDelete(DeleteBehavior.SetNull);
+
+            builder.HasOne(p => p.CoachSubscription)
+                   .WithMany()
+                   .HasForeignKey(p => p.CoachSubscriptionId)
+                   .IsRequired(false)
+                   .OnDelete(DeleteBehavior.SetNull);
 
             //builder.HasOne(p => p.Student)
             //       .WithMany()

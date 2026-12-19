@@ -4,6 +4,7 @@ using InsightCore.Domain.Entities;
 using InsightCore.Persistence.Contexts;
 using InsightCore.Persistence.Interceptors;
 using InsightCore.Persistence.Repositories;
+using InsightCore.Persistence.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -40,6 +41,9 @@ namespace InsightCore.Persistence
             services.AddScoped<IQrsRepository, QrsRepository>();
             services.AddScoped<ICitiesRepository, CitiesRepository>();
             services.AddScoped<IPaymentsRepository, PaymentsRepository>();
+            services.AddScoped<IPlansRepository, PlansRepository>();
+            services.AddScoped<ICoachSubscriptionsRepository, CoachSubscriptionsRepository>();
+            services.AddScoped<ICoachEntitlementService, CoachEntitlementService>();
             // Register generic repository for other uses
             services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 

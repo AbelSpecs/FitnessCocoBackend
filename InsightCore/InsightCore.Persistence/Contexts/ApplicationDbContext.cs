@@ -33,6 +33,8 @@ namespace InsightCore.Persistence.Contexts
         public DbSet<MuscleGroup> MuscleGroups { get; set; }
         public DbSet<UserDeviceToken> UserDeviceTokens { get; set; }
         public DbSet<Payment> Payments { get; set; }
+        public DbSet<Plan> Plans { get; set; }
+        public DbSet<CoachSubscription> CoachSubscriptions { get; set; }
         public DbSet<Ticket> Tickets { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)

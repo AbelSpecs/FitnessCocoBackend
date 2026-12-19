@@ -16,6 +16,8 @@ namespace InsightCore.Persistence.Repositories
         public ICoachesRepository Coaches { get; }
         public ICoachRatingsRepository CoachRatings { get; }
         public IPaymentsRepository Payments { get; }
+        public IPlansRepository Plans { get; }
+        public ICoachSubscriptionsRepository CoachSubscriptions { get; }
         private readonly ApplicationDbContext _applicationDbContext;
 
         public UnitOfWork(IUsersRepository users, ITransactionsRepository transactions, ICoachRatingsRepository coachRatings, ApplicationDbContext applicationDbContext)
@@ -27,6 +29,8 @@ namespace InsightCore.Persistence.Repositories
             Coaches = new CoachesRepository(applicationDbContext);
             CoachRatings = coachRatings;
             Payments = new PaymentsRepository(applicationDbContext);
+            Plans = new PlansRepository(applicationDbContext);
+            CoachSubscriptions = new CoachSubscriptionsRepository(applicationDbContext);
             _applicationDbContext = applicationDbContext;
         }
 

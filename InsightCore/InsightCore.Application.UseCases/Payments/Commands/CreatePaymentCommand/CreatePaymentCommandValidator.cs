@@ -71,6 +71,10 @@ namespace InsightCore.Application.UseCases.Payments.Commands.CreatePaymentComman
             RuleFor(x => x.Payment.Status)
                 .Must(s => Enum.IsDefined(typeof(PaymentStatus), s))
                 .WithMessage("Estado de pago inválido. Use: 1=Pendiente, 2=Aprobado, 3=Rechazado.");
+
+            RuleFor(x => x.Payment.BillingCycle)
+                .Must(c => !c.HasValue || Enum.IsDefined(typeof(BillingCycle), c.Value))
+                .WithMessage("Ciclo de facturación inválido. Use: 1=Monthly, 2=Quarterly, 3=Yearly.");
         }
     }
 }
